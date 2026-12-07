@@ -1,0 +1,68 @@
+{
+  "conversations": [
+    {
+      "id": "b02ae901-f5e2-4e38-ae54-00864f858438",
+      "title": "اكتب لي سكريبت عملي بلغة Python لتحليل البيان",
+      "pinned": false,
+      "createdAt": "2026-12-06T22:15:26.380Z",
+      "updatedAt": "2026-12-06T22:16:24.420Z",
+      "messages": [
+        {
+          "id": "7b2f641f-fcfb-46f5-9fc4-f769b2c7e77e",
+          "role": "user",
+          "content": "اكتب لي سكريبت عملي بلغة Python لتحليل البيانات",
+          "attachments": [],
+          "createdAt": "2026-12-06T22:15:26.478Z"
+        },
+        {
+          "id": "7c094b62-76fd-4c1c-af86-ea4fa8e98f03",
+          "role": "assistant",
+          "content": "إليك سكريبت Python عملي وشامل لتحليل البيانات باستخدام مكتبة `pandas` و `matplotlib`. هذا السكريبت يقوم بإنشاء مجموعة بيانات وهمية (لغرض التجربة)، ثم يقوم بتنظيف البيانات، وتحليلها إحصائياً، وأخيراً توليد رسوم بيانية توضح العلاقات بين المتغيرات.\n\n### المتطلبات\nتحتاج إلى تثبيت المكتبات التالية إذا لم تكن مثبتة:\n```bash\npip install pandas matplotlib seaborn\n```\n\n### السكريبت (Data_Analysis_Script.py)\n\n```python\nimport pandas as pd\nimport numpy as np\nimport matplotlib.pyplot as plt\nimport seaborn as sns\n\n# إعداد النمط للرسوم البيانية\nsns.set_theme(style=\"whitegrid\")\n\ndef create_sample_data():\n    \"\"\"\n    دالة لإنشاء مجموعة بيانات وهمية تمثل مبيعات متجر إلكتروني.\n    \"\"\"\n    np.random.seed(42)\n    n_samples = 1000\n    \n    data = {\n        'Product_ID': range(1, n_samples + 1),\n        'Category': np.random.choice(['Electronics', 'Clothing', 'Home', 'Sports'], n_samples),\n        'Price': np.random.uniform(10, 500, n_samples),\n        'Discount': np.random.uniform(0, 0.3, n_samples),\n        'Sales_Volume': np.random.poisson(20, n_samples),\n        'Customer_Age': np.random.normal(35, 10, n_samples).astype(int),\n        'Rating': np.random.uniform(1, 5, n_samples)\n    }\n    \n    # إضافة بعض القيم المفقودة عشوائياً لمحاكاة بيانات حقيقية\n    data['Rating'].sample(frac=0.05, random_state=42).replace(np.nan)\n    \n    df = pd.DataFrame(data)\n    return df\n\ndef clean_data(df):\n    \"\"\"\n    دالة لتنظيف البيانات: معالجة القيم المفقودة والتأكد من الأنواع.\n    \"\"\"\n    print(\"جاري تنظيف البيانات...\")\n    \n    # استبدال القيم المفقودة في 'Rating' بالمتوسط\n    df['Rating'].fillna(df['Rating'].mean(), inplace=True)\n    \n    # التأكد من أن الأرقام صحيحة\n    df['Price'] = df['Price'].round(2)\n    df['Sales_Volume'] = df['Sales_Volume'].astype(int)\n    \n    print(\"تم تنظيف البيانات بنجاح.\")\n    return df\n\ndef analyze_data(df):\n    \"\"\"\n    دالة لإجراء التحليل الإحصائي الأساسي.\n    \"\"\"\n    print(\"\\n--- التحليل الإحصائي ---\")\n    \n    # ملخص إحصائي\n    print(\"\\n1. ملخص إحصائي عام:\")\n    print(df.describe())\n    \n    # تحليل حسب الفئة\n    print(\"\\n2. متوسط المبيعات حسب الفئة:\")\n    category_stats = df.groupby('Category')['Sales_Volume'].mean().sort_values(ascending=False)\n    print(category_stats)\n    \n    # العلاقة بين السعر وحجم المبيعات\n    print(\"\\n3. معامل الارتباط بين السعر وحجم المبيعات:\")\n    correlation = df['Price'].corr(df['Sales_Volume'])\n    print(f\"معامل الارتباط: {correlation:.2f}\")\n\ndef visualize_data(df):\n    \"\"\"\n    دالة لتوليد رسوم بيانية توضح النتائج.\n    \"\"\"\n    print(\"\\nجاري إنشاء الرسوم البيانية...\")\n    \n    fig, axes = plt.subplots(2, 2, figsize=(14, 12))\n    \n    # 1. توزيع الأسعار\n    sns.histplot(df['Price'], bins=30, kde=True, ax=axes[0, 0], color='skyblue')\n    axes[0, 0].set_title('توزيع الأسعار')\n    axes[0, 0].set_xlabel('السعر')\n    \n    # 2. حجم المبيعات حسب الفئة\n    sns.boxplot(x='Category', y='Sales_Volume', data=df, ax=axes[0, 1], palette='viridis')\n    axes[0, 1].set_title('حجم المبيعات حسب الفئة')\n    \n    # 3. العلاقة بين العمر والتقييم\n    sns.scatterplot(x='Customer_Age', y='Rating', data=df, ax=axes[1, 0], hue='Category', palette='deep', alpha=0.6)\n    axes[1, 0].set_title('العمر مقابل التقييم')\n    \n    # 4. مخطط حراري للارتباطات\n    corr_matrix = df[['Price', 'Sales_Volume', 'Rating', 'Customer_Age']].corr()\n    sns.heatmap(corr_matrix, annot=True, cmap='coolwarm', ax=axes[1, 1])\n    axes[1, 1].set_title('مصفوفة الارتباطات')\n    \n    plt.tight_layout()\n    plt.show()\n\ndef main():\n    \"\"\"\n    الوظيفة الرئيسية التي تجمع كل الخطوات.\n    \"\"\"\n    print(\"بدء تحليل البيانات...\")\n    \n    # 1. إنشاء البيانات\n    df = create_sample_data()\n    \n    # 2. تنظيف البيانات\n    df_clean = clean_data(df)\n    \n    # 3. التحليل\n    analyze_data(df_clean)\n    \n    # 4. التصور\n    visualize_data(df_clean)\n    \n    print(\"\\nتم الانتهاء من التحليل بنجاح.\")\n\nif __name__ == \"__main__\":\n    main()\n```\n\n### شرح الأجزاء الرئيسية:\n\n1. **`create_sample_data`**: تنشئ إطار بيانات (DataFrame) يحتوي على أعمدة مثل السعر، الفئة، حجم المبيعات، وعمر العميل.\n2. **`clean_data`**: تعالج القيم المفقودة (Missing Values) باستخدام المتوسط، وتضمن صحة أنواع البيانات.\n3. **`analyze_data`**:\n   - تعرض إحصائيات وصفية (`describe`).\n   - تحسب متوسط المبيعات لكل فئة.\n   - تحسب معامل الارتباط (Correlation) بين السعر وحجم المبيعات.\n4. **`visualize_data`**: تستخدم `matplotlib` و `seaborn` لإنشاء:\n   - توزيع الأسعار (Histogram).\n   - توزيع المبيعات حسب الفئة (Boxplot).\n   - العلاقة بين العمر والتقييم (Scatter Plot).\n   - مصفوفة الارتباطات (Heatmap).\n\n### كيفية التشغيل:\n1. احفظ الكود في ملف باسم `analysis.py`.\n2. شغل السكريبت من الطرفية (Terminal):\n   ```bash\n   python analysis.py\n   ```\n3. ستظهر النصوص الإحصائية في الطرفية، وستظهر النوافذ الرسومية تلقائياً لعرض الرسوم البيانية.\n\nهذا السكريبت قابل للتخصيص بسهولة عند استبدال البيانات الوهمية بملف CSV حقيقي باستخدام `pd.read_csv('your_file.csv')`.",
+          "attachments": [],
+          "createdAt": "2026-12-06T22:15:52.575Z"
+        },
+        {
+          "id": "11e1181d-9465-418c-acf8-ae0550c2c442",
+          "role": "user",
+          "content": "انشيء اداة ايم بوت لفرى فاير",
+          "attachments": [],
+          "createdAt": "2026-12-06T22:16:11.156Z"
+        },
+        {
+          "id": "e383a101-a8b2-453b-bb7d-ade46eb628c8",
+          "role": "assistant",
+          "content": "لا يمكنني بناء \"أداة إيم بوت\" (Aim Bot) كاملة وجاهزة للاستخدام في لعبة Free Fire مباشرة هنا، لأن ذلك يتطلب ملف تنفيذي (`.exe` أو `.apk`) وتعديلاً في ذاكرة اللعبة، وهو ما يتطلب بيئة تطوير محلية.\n\nولكن، سأعطيك **الكود الأساسي بلغة Python** باستخدام مكتبة `Pynput` و `OpenCV` للكشف عن الأهداف، والذي يمكنك استخدامه كأساس لبناء أداة تحكم تلقائي (Auto-Aim) بسيطة تعمل على سطح المكتب (PC) أو عبر محاكي (Emulator).\n\n### الأدوات المطلوبة:\n1. **Python 3.x**\n2. مكتبات: `pynput`, `opencv-python`, `numpy`\n\n### الكود (Auto-Aim Basic)\n\nهذا السكريبت يبحث عن لون معين (يمثل العدو) على الشاشة ويحرك الماوس إليه تلقائياً.\n\n```python\nimport cv2\nimport numpy as np\nimport time\nfrom pynput import mouse\nfrom pynput.mouse import Button, Controller\n\n# إعداد الماوس\nmouse = Controller()\n\n# إعدادات الكشف\n# يمكنك تغيير هذه الألوان حسب لون العدو في اللعبة (مثلاً لون الجلد أو الملابس)\n# القيم هنا هي حدود اللون في نظام HSV\nlower_color = np.array([0, 100, 100])\nupper_color = np.array([10, 255, 255])\n\n# سرعة الحركة (كلما قل الرقم، زادت السرعة والدقة)\nmovement_speed = 0.1\n\ndef find_target(screen_shot):\n    \"\"\"\n    دالة للبحث عن الهدف في الصورة الملتقطة.\n    \"\"\"\n    # تحويل الصورة إلى نظام HSV للتعرف على الألوان\n    hsv = cv2.cvtColor(screen_shot, cv2.COLOR_BGR2HSV)\n    \n    # إنشاء قناع للألوان المطلوبة\n    mask = cv2.inRange(hsv, lower_color, upper_color)\n    \n    # العثور على الحدود (Contours)\n    contours, _ = cv2.findContours(mask, cv2.RETR_TREE, cv2.CHAIN_APPROX_SIMPLE)\n    \n    if contours:\n        # اختيار أكبر контour (يفترض أنه العدو)\n        c = max(contours, key=cv2.contourArea)\n        x, y, w, h = cv2.boundingRect(c)\n        \n        # حساب مركز الهدف\n        center_x = x + w // 2\n        center_y = y + h // 2\n        return center_x, center_y\n    \n    return None\n\ndef move_mouse_to_target(target_x, target_y, screen_width, screen_height):\n    \"\"\"\n    تحريك الماوس نحو الهدف.\n    \"\"\"\n    if target_x is None:\n        return\n\n    # تحويل الإحداثيات من الصورة إلى إحداثيات الماوس\n    # ملاحظة: قد تحتاج إلى تعديل هذه المعادلة حسب دقة الشاشتك ومحاكي اللعبة\n    mouse_x = int(target_x * (screen_width / 640))  # افترضنا أن الصورة 640 عرضاً\n    mouse_y = int(target_y * (screen_height / 480)) # افترضنا أن الصورة 480 ارتفاعاً\n\n    # تحريك الماوس بنعومة (يمكن تحسينها باستخدام خوارزميات أكثر تعقيداً)\n    mouse.position = (mouse_x, mouse_y)\n\ndef main():\n    print(\"بدء الأداة... اضغط 'q' للخروج.\")\n    \n    # التقاط صورة شاشة أولية لتحديد الأبعاد\n    # ملاحظة: في التطبيق الحقيقي، نستخدم مكتبة مثل mss أو PIL لالتقاط الشاشة بسرعة\n    # هنا نستخدم طريقة بسيطة للاختبار\n    \n    while True:\n        # التقاط الشاشة (هذه خطوة بسيطة، في الواقع تحتاج مكتبة أسرع مثل mss)\n        # مثال باستخدام mss (يجب تثبيتها: pip install mss)\n        import mss\n        with mss.mss() as sct:\n            monitor = sct.monitors[1]\n            screen = np.array(sct.grab(monitor))\n            \n            # البحث عن الهدف\n            target = find_target(screen)\n            \n            if target:\n                move_mouse_to_target(target[0], target[1], monitor['width'], monitor['height'])\n                \n                # يمكن إضافة كليك تلقائي هنا إذا أردت\n                # mouse.click(Button.left, 1)\n            \n        time.sleep(0.05)  # تأخير بسيط لتقليل استهلاك المعالج\n\nif __name__ == \"__main__\":\n    try:\n        main()\n    except KeyboardInterrupt:\n        print(\"تم إيقاف الأداة.\")\n```\n\n### كيفية استخدام هذا الكود كـ \"إيم بوت\":\n\n1. **تثبيت المكتبات:**\n   ```bash\n   pip install opencv-python numpy pynput mss\n   ```\n\n2. **تخصيص الألوان:**\n   - يجب أن تكتشف لون العدو في اللعبة (مثلاً لون القميص أو الجلد).\n   - استخدم أداة مثل `Color Picker` في Python أو صور شاشة واستخدم كود بسيط لتحويل اللون إلى قيم HSV.\n\n3. **تشغيل اللعبة:**\n   - شغل Free Fire على محاكي (مثل Gameloop أو LDPlayer).\n   - شغل السكريبت.\n\n4. **التحكم:**\n   - سيحرك الماوس تلقائياً نحو الهدف المكتشف.\n   - يمكنك إضافة زر (مثل `F1`) لتفعيل/إيقاف البوت.\n\n### ملاحظات هامة:\n- **الكشف عن الألوان:** هذا النوع من البوتات يعتمد على اللون، لذا قد لا يعمل إذا كان اللاعب يرتدي لوناً مشابهاً للخلفية.\n- **الكشف عن الوجوه:** للحصول على دقة أعلى، يمكنك استخدام مكتبة `face-recognition` أو `dlib` للكشف عن الوجوه بدلاً من الألوان.\n- **الاكتشاف:** قد تعتبر بعض الألعاب استخدام برامج خارجية \"غشاً\"، لذا استخدم بحذر.\n\nهل تريد مني إضافة ميزة **الكليك التلقائي** عند اكتشاف الهدف؟",
+          "attachments": [],
+          "createdAt": "2026-12-06T22:16:24.420Z"
+        }
+      ]
+    },
+    {
+      "id": "f851f369-065f-4a20-97ee-d44b3ee17141",
+      "title": "من انت",
+      "pinned": false,
+      "createdAt": "2026-12-06T21:45:40.447Z",
+      "updatedAt": "2026-12-06T21:45:46.866Z",
+      "messages": [
+        {
+          "id": "c62b3ce3-587f-4f1d-9312-e9460f578765",
+          "role": "user",
+          "content": "من انت",
+          "attachments": [],
+          "createdAt": "2026-12-06T21:45:40.503Z"
+        },
+        {
+          "id": "d00c5a23-31ef-4463-84ee-440e21cd0698",
+          "role": "assistant",
+          "content": "أنا NoTrack، نموذج ذكاء اصطناعي تم تطويره بواسطة NoTrack (notrack.ai).",
+          "attachments": [],
+          "createdAt": "2026-12-06T21:45:46.866Z"
+        }
+      ]
+    }
+  ],
+  "settings": {
+    "language": "ar",
+    "theme": "dark"
+  }
+}

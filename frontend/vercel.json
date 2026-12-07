@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "https://printing-skip-neighbor-nodes.trycloudflare.com/api/$1"
+    }
+  ]
+}
